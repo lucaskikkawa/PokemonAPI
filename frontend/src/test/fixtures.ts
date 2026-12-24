@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 import type { Pokemon } from "../api/types";
 
 export const pikachu: Pokemon = {
@@ -27,5 +28,25 @@ export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": status >= 400 ? "application/problem+json" : "application/json" },
+  });
+}
+
+export const names = [
+  { id: 1, name: "bulbasaur" },
+  { id: 25, name: "pikachu" },
+  { id: 26, name: "raichu" },
+  { id: 122, name: "mr-mime" },
+  { id: 250, name: "ho-oh" },
+  { id: 251, name: "celebi" },
+];
+
+/** Mock de fetch que responde por rota: lista de nomes e Pokémon. */
+export function mockApi(pokemonResponse: () => Response = () => jsonResponse(pikachu)) {
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const url = String(input);
+    if (url.endsWith("/api/pokemon/names")) {
+      return jsonResponse(names);
+    }
+    return pokemonResponse();
   });
 }

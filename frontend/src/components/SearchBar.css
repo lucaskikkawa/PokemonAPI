@@ -84,3 +84,67 @@
     width: 100%;
   }
 }
+
+.combobox {
+  position: relative;
+  flex: 1;
+}
+
+.combobox input {
+  width: 100%;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: #fffdf7;
+  border: 1px solid rgba(19, 34, 56, 0.1);
+  box-shadow: 0 18px 36px rgba(19, 34, 56, 0.14);
+  animation: suggestions-in 120ms ease-out;
+}
+
+.suggestion {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.suggestion.is-active {
+  background: #132238;
+  color: #fffdf7;
+}
+
+.suggestion-number {
+  min-width: 3.5em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+@keyframes suggestions-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestions {
+    animation: none;
+  }
+}

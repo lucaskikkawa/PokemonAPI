@@ -3,12 +3,14 @@ import { getPokemon } from "./api/pokemonApi";
 import type { Pokemon } from "./api/types";
 import { PokemonCard } from "./components/PokemonCard";
 import { SearchBar, type SearchStatus } from "./components/SearchBar";
+import { usePokemonNames } from "./hooks/usePokemonNames";
 
 export default function App() {
   const [pokemon, setPokemon] = useState<Pokemon | null>(null);
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [message, setMessage] = useState("Digite um nome ou número e consulte a API.");
   const requestRef = useRef<AbortController | null>(null);
+  const { names } = usePokemonNames();
 
   async function handleSearch(nameOrId: string) {
     if (!nameOrId) {
@@ -48,8 +50,8 @@ export default function App() {
           <span className="eyebrow">PokemonAPI</span>
           <h1>Encontre qualquer Pokémon.</h1>
           <p>
-            Busque pelo nome ou pelo número da Pokédex. Os dados vêm da API em ASP.NET Core do
-            projeto, que consulta a PokéAPI com cache.
+            Busque pelo nome ou pelo número da Pokédex, com sugestões de todas as gerações. Os dados
+            vêm da API em ASP.NET Core do projeto, que consulta a PokéAPI com cache.
           </p>
         </div>
 
@@ -57,6 +59,7 @@ export default function App() {
           isLoading={status === "loading"}
           status={status}
           message={message}
+          names={names}
           onSearch={handleSearch}
         />
       </section>
