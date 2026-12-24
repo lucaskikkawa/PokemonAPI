@@ -12,7 +12,7 @@ describe("App", () => {
     await userEvent.type(screen.getByRole("combobox"), "pikachu");
     await userEvent.click(screen.getByRole("button", { name: "Buscar" }));
 
-    expect(await screen.findByText("#25")).toBeInTheDocument();
+    expect(await screen.findByText("#0025")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Pokémon encontrado.");
   });
 
@@ -23,7 +23,7 @@ describe("App", () => {
     await userEvent.type(screen.getByRole("combobox"), "pikachi");
     await userEvent.click(await screen.findByRole("option", { name: /pikachu/i }));
 
-    expect(await screen.findByText("#25")).toBeInTheDocument();
+    expect(await screen.findByText("#0025")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith("/api/pokemon/pikachu", expect.anything());
   });
 

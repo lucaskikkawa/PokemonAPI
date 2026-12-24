@@ -64,7 +64,11 @@ export default function App() {
         />
       </section>
 
-      <PokemonCard pokemon={pokemon} />
+      <PokemonCard
+        key={pokemon?.id ?? "vazio"}
+        pokemon={pokemon}
+        isLoading={status === "loading"}
+      />
     </main>
   );
 }
