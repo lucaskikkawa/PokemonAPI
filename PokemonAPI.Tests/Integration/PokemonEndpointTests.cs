@@ -72,6 +72,7 @@ public class PokemonEndpointTests : IDisposable
         var response = await _factory.CreateClient().GetAsync("/api/pokemon/pika%20chu!");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         _factory.PokeApi.Verify(
             c => c.GetPokemonAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
             Times.Never);

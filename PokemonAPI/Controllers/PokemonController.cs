@@ -8,7 +8,6 @@ namespace PokemonAPI.Controllers
 {
     [Route("api/pokemon")]
     [ApiController]
-    [Produces("application/json")]
     public partial class PokemonController : ControllerBase
     {
         private readonly IPokemonService _pokemonService;
