@@ -1,0 +1,26 @@
+# Sobe API e front juntos:
+#   docker compose up --build
+# Front: http://localhost:8080  ·  Swagger: http://localhost:8080/swagger
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: PokemonAPI/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # O Nginx do serviço web fica na frente; a API não redireciona para HTTPS.
+      UseHttpsRedirection: "false"
+    ports:
+      - "5062:8080"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

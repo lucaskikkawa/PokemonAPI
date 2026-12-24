@@ -44,7 +44,8 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-if (!app.Environment.IsDevelopment())
+// Atrás de um proxy (Nginx no Docker Compose), o HTTPS fica no proxy: desligue com UseHttpsRedirection=false.
+if (!app.Environment.IsDevelopment() && app.Configuration.GetValue("UseHttpsRedirection", true))
 {
     app.UseHsts();
     app.UseHttpsRedirection();
