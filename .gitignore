@@ -1,48 +1,66 @@
-# Ignore Visual Studio temporary files, build results, and
-# build logs.
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Ll]og/
+[Ll]ogs/
 *.log
-*.obj
-*.exe
-*.bin
-*.dll
-*.pdb
-*.cache
-*.ilk
-*.pyc
-*.pyo
-*.lib
+TestResults/
+[Tt]est[Rr]esult*/
+coverage/
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
 
-# User-specific files
+# NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# IDEs and editors
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
 *.rsuser
 *.suo
 *.user
 *.userosscache
 *.sln.docstates
+*.swp
+*~
 
-# Mono auto generated files
-mono_crash.*
-
-# Windows image file caches
+# OS files
+.DS_Store
 Thumbs.db
-Thumbs.db:encryptable
 ehthumbs.db
-
-# Folder config file
 Desktop.ini
 
-# Recycle Bin used on file shares
-$RECYCLE.BIN/
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
 
-# VS Code directories
-.vscode/
-
-# Visual Studio 2019/2022
-.vs/
-
-# Front-end React
-frontend/node_modules/
-frontend/dist/
-
-# Test artifacts
-PokemonAPI.Tests/bin/
-PokemonAPI.Tests/obj/
+# Node / Vite (frontend)
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vite/

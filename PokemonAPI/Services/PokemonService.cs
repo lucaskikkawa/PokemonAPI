@@ -1,14 +1,18 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Newtonsoft.Json;
+using System.Net;
+using System.Text.Json;
 using PokemonAPI.Models;
 using PokemonAPI.Services.Exceptions;
 using PokemonAPI.Services.Interface;
-using System.Net.Http;
 
 namespace PokemonAPI.Services
 {
     public class PokemonService : IPokemonService
     {
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+        };
+
         private readonly HttpClient _httpClient;
 
         public PokemonService(HttpClient httpClient)
@@ -18,28 +22,22 @@ namespace PokemonAPI.Services
 
         public async Task<PokemonModel> GetByName(string nome)
         {
-            // Define a URL com o id ou nome do Pokémon
             string url = $"https://pokeapi.co/api/v2/pokemon/{nome}/";
 
-            // Faz a requisição HTTP GET
             HttpResponseMessage response = await _httpClient.GetAsync(url);
 
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 throw new PokemonNotFoundException("Este pokemon não existe em nosso banco de dados");
             }
 
-            // Verifica se a resposta foi bem-sucedida
             response.EnsureSuccessStatusCode();
 
-            // Lê o conteúdo da resposta como string
-            string responseBody = await response.Content.ReadAsStringAsync();
+            await using Stream body = await response.Content.ReadAsStreamAsync();
 
-            // Desserializa o JSON para um objeto do tipo PokemonModel
-            PokemonModel pokemon = JsonConvert.DeserializeObject<PokemonModel>(responseBody);
+            PokemonModel? pokemon = await JsonSerializer.DeserializeAsync<PokemonModel>(body, JsonOptions);
 
-            // Retorna o objeto PokemonModel
-            return pokemon;
+            return pokemon ?? throw new InvalidOperationException("A PokéAPI retornou uma resposta vazia.");
         }
     }
 }

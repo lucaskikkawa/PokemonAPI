@@ -1,15 +1,10 @@
-using System.Collections.Generic;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-
 namespace PokemonAPI.Models
 {
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonModel
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public int BaseExperience { get; set; }
+        public int? BaseExperience { get; set; }
         public int Height { get; set; }
         public bool IsDefault { get; set; }
         public int Order { get; set; }
@@ -28,7 +23,6 @@ namespace PokemonAPI.Models
         public List<PokemonType> Types { get; set; } = [];
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonAbility
     {
         public NamedAPIResource? Ability { get; set; }
@@ -36,42 +30,36 @@ namespace PokemonAPI.Models
         public int Slot { get; set; }
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class NamedAPIResource
     {
         public string Name { get; set; } = string.Empty;
         public string Url { get; set; } = string.Empty;
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class VersionGameIndex
     {
         public int GameIndex { get; set; }
         public NamedAPIResource? Version { get; set; }
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonHeldItem
     {
         public NamedAPIResource? Item { get; set; }
         public List<PokemonHeldItemVersion> VersionDetails { get; set; } = [];
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonHeldItemVersion
     {
         public int Rarity { get; set; }
         public NamedAPIResource? Version { get; set; }
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonMove
     {
         public NamedAPIResource? Move { get; set; }
         public List<PokemonMoveVersion> VersionGroupDetails { get; set; } = [];
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonMoveVersion
     {
         public int LevelLearnedAt { get; set; }
@@ -80,14 +68,12 @@ namespace PokemonAPI.Models
         public NamedAPIResource? VersionGroup { get; set; }
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonTypePast
     {
         public NamedAPIResource? Generation { get; set; }
         public List<PokemonType> Types { get; set; } = [];
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonSprites
     {
         public string? BackDefault { get; set; }
@@ -102,7 +88,6 @@ namespace PokemonAPI.Models
         public Dictionary<string, Dictionary<string, PokemonSpritesSet>> Versions { get; set; } = [];
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonSpritesSet
     {
         public string? BackDefault { get; set; }
@@ -122,14 +107,12 @@ namespace PokemonAPI.Models
         public PokemonSpritesSet? Animated { get; set; }
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonCries
     {
         public string? Latest { get; set; }
         public string? Legacy { get; set; }
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonStat
     {
         public int BaseStat { get; set; }
@@ -137,7 +120,6 @@ namespace PokemonAPI.Models
         public NamedAPIResource? Stat { get; set; }
     }
 
-    [JsonObject(NamingStrategyType = typeof(SnakeCaseNamingStrategy))]
     public class PokemonType
     {
         public int Slot { get; set; }

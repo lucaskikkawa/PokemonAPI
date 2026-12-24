@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PokemonAPI.Services.Exceptions;
 using PokemonAPI.Services.Interface;
@@ -7,8 +6,7 @@ namespace PokemonAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize]
-    public class PokemonController : Controller
+    public class PokemonController : ControllerBase
     {
         private readonly IPokemonService _pokemonService;
 
