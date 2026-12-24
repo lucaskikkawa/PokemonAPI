@@ -1,0 +1,86 @@
+.search-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fff4cc 0%, #fff 100%);
+  border: 1px solid rgba(19, 34, 56, 0.08);
+}
+
+.field-label {
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.field-row {
+  display: flex;
+  gap: 12px;
+}
+
+.field-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(19, 34, 56, 0.16);
+  background: #ffffff;
+}
+
+.field-row button {
+  min-width: 128px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #d62828 0%, #ff7b00 100%);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    opacity 120ms ease;
+}
+
+.field-row button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(214, 40, 40, 0.18);
+}
+
+.field-row button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.status {
+  min-height: 24px;
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+
+.status-idle,
+.status-loading {
+  color: #42566f;
+}
+
+.status-success {
+  color: #167f39;
+}
+
+.status-error {
+  color: #b42318;
+}
+
+@media (max-width: 560px) {
+  .search-panel {
+    padding: 18px;
+  }
+
+  .field-row {
+    flex-direction: column;
+  }
+
+  .field-row button {
+    width: 100%;
+  }
+}
