@@ -1,0 +1,12 @@
+{
+  "count": 5,
+  "next": null,
+  "previous": null,
+  "results": [
+    { "name": "pikachu", "url": "https://pokeapi.co/api/v2/pokemon-species/25/" },
+    { "name": "bulbasaur", "url": "https://pokeapi.co/api/v2/pokemon-species/1/" },
+    { "name": "mr-mime", "url": "https://pokeapi.co/api/v2/pokemon-species/122/" },
+    { "name": "deoxys", "url": "https://pokeapi.co/api/v2/pokemon-species/386/" },
+    { "name": "pecharunt", "url": "https://pokeapi.co/api/v2/pokemon-species/1025/" }
+  ]
+}
