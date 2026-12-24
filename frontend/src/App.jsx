@@ -1,15 +1,6 @@
 import { useState } from "react";
-import { getPokemonByName } from "./api";
+import { getPokemon } from "./api";
 
-const emptyPokemon = {
-  id: null,
-  name: "",
-  baseExperience: null,
-  height: null,
-  isDefault: null,
-  order: null,
-  weight: null
-};
 
 export default function App() {
   const [name, setName] = useState("");
@@ -40,16 +31,8 @@ export default function App() {
     });
 
     try {
-      const data = await getPokemonByName(trimmedName);
-      setPokemon({
-        id: data.id ?? emptyPokemon.id,
-        name: data.name ?? emptyPokemon.name,
-        baseExperience: data.baseExperience ?? emptyPokemon.baseExperience,
-        height: data.height ?? emptyPokemon.height,
-        isDefault: data.isDefault ?? emptyPokemon.isDefault,
-        order: data.order ?? emptyPokemon.order,
-        weight: data.weight ?? emptyPokemon.weight
-      });
+      const data = await getPokemon(trimmedName);
+      setPokemon(data);
       setStatus({
         type: "success",
         message: "Pokemon encontrado com sucesso."
@@ -110,30 +93,20 @@ export default function App() {
           <strong>{pokemon?.name || "--"}</strong>
         </article>
         <article className="metric-card accent-blue">
-          <span className="metric-label">Base Experience</span>
-          <strong>{pokemon?.baseExperience ?? "--"}</strong>
+          <span className="metric-label">Tipos</span>
+          <strong>{pokemon?.types?.join(" / ") || "--"}</strong>
         </article>
         <article className="metric-card accent-green">
-          <span className="metric-label">Height</span>
-          <strong>{pokemon?.height ?? "--"}</strong>
+          <span className="metric-label">Altura</span>
+          <strong>{pokemon ? `${pokemon.heightMeters} m` : "--"}</strong>
         </article>
         <article className="metric-card accent-orange">
-          <span className="metric-label">Is Default</span>
-          <strong>
-            {pokemon?.isDefault === null || pokemon?.isDefault === undefined
-              ? "--"
-              : pokemon.isDefault
-                ? "true"
-                : "false"}
-          </strong>
+          <span className="metric-label">Peso</span>
+          <strong>{pokemon ? `${pokemon.weightKilograms} kg` : "--"}</strong>
         </article>
         <article className="metric-card accent-navy">
-          <span className="metric-label">Order</span>
-          <strong>{pokemon?.order ?? "--"}</strong>
-        </article>
-        <article className="metric-card accent-pink">
-          <span className="metric-label">Weight</span>
-          <strong>{pokemon?.weight ?? "--"}</strong>
+          <span className="metric-label">Base Experience</span>
+          <strong>{pokemon?.baseExperience ?? "--"}</strong>
         </article>
       </section>
     </main>

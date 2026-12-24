@@ -1,6 +1,10 @@
-using System.Net;
-using System.Text.Json;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
+using PokemonAPI.Clients;
+using PokemonAPI.Dtos;
+using PokemonAPI.Mapping;
 using PokemonAPI.Models;
+using PokemonAPI.Options;
 using PokemonAPI.Services.Exceptions;
 using PokemonAPI.Services.Interface;
 
@@ -8,36 +12,33 @@ namespace PokemonAPI.Services
 {
     public class PokemonService : IPokemonService
     {
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
-        };
+        private readonly IPokeApiClient _client;
+        private readonly IMemoryCache _cache;
+        private readonly TimeSpan _cacheDuration;
 
-        private readonly HttpClient _httpClient;
-
-        public PokemonService(HttpClient httpClient)
+        public PokemonService(IPokeApiClient client, IMemoryCache cache, IOptions<PokeApiOptions> options)
         {
-            _httpClient = httpClient;
+            _client = client;
+            _cache = cache;
+            _cacheDuration = TimeSpan.FromHours(options.Value.CacheDurationHours);
         }
 
-        public async Task<PokemonModel> GetByName(string nome)
+        public async Task<PokemonDto> GetAsync(string nameOrId, CancellationToken cancellationToken = default)
         {
-            string url = $"https://pokeapi.co/api/v2/pokemon/{nome}/";
+            string cacheKey = $"pokemon:{nameOrId}";
 
-            HttpResponseMessage response = await _httpClient.GetAsync(url);
-
-            if (response.StatusCode == HttpStatusCode.NotFound)
+            if (_cache.TryGetValue(cacheKey, out PokemonDto? cached) && cached is not null)
             {
-                throw new PokemonNotFoundException("Este pokemon não existe em nosso banco de dados");
+                return cached;
             }
 
-            response.EnsureSuccessStatusCode();
+            PokemonModel model = await _client.GetPokemonAsync(nameOrId, cancellationToken)
+                ?? throw new PokemonNotFoundException($"Não existe Pokémon com o nome ou número \"{nameOrId}\".");
 
-            await using Stream body = await response.Content.ReadAsStreamAsync();
+            PokemonDto dto = PokemonMapper.ToDto(model);
+            _cache.Set(cacheKey, dto, _cacheDuration);
 
-            PokemonModel? pokemon = await JsonSerializer.DeserializeAsync<PokemonModel>(body, JsonOptions);
-
-            return pokemon ?? throw new InvalidOperationException("A PokéAPI retornou uma resposta vazia.");
+            return dto;
         }
     }
 }

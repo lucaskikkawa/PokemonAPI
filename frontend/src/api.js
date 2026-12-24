@@ -1,9 +1,15 @@
-export async function getPokemonByName(name) {
-  const response = await fetch(`/api/pokemon/getbyname?nome=${encodeURIComponent(name)}`);
+export async function getPokemon(nameOrId) {
+  const response = await fetch(`/api/pokemon/${encodeURIComponent(nameOrId)}`);
 
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || "Ocorreu um erro ao buscar o pokemon.");
+    let message = "Ocorreu um erro ao buscar o pokemon.";
+    try {
+      const problem = await response.json();
+      message = problem.detail || problem.title || message;
+    } catch {
+      // resposta sem JSON: mantém a mensagem padrão
+    }
+    throw new Error(message);
   }
 
   return response.json();

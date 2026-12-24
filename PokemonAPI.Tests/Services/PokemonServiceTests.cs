@@ -1,68 +1,70 @@
-using System.Net;
-using System.Net.Http;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Text.Json;
+using Microsoft.Extensions.Caching.Memory;
+using Moq;
+using PokemonAPI.Clients;
+using PokemonAPI.Models;
+using PokemonAPI.Options;
 using PokemonAPI.Services;
+using PokemonAPI.Services.Exceptions;
+using PokemonAPI.Tests.Support;
 
 namespace PokemonAPI.Tests.Services;
 
 public class PokemonServiceTests
 {
+    private readonly Mock<IPokeApiClient> _client = new();
+
+    private PokemonService CreateService() =>
+        new(_client.Object, new MemoryCache(new MemoryCacheOptions()), Microsoft.Extensions.Options.Options.Create(new PokeApiOptions()));
+
+    private static PokemonModel Pikachu() =>
+        JsonSerializer.Deserialize<PokemonModel>(
+            TestData.Read("pokemon-pikachu.json"),
+            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower })!;
+
     [Fact]
-    public async Task GetByName_WhenPokemonIsPikachu_ReturnsExpectedFields()
+    public async Task GetAsync_ReturnsMappedDto()
     {
-        const string responseJson = """
-        {
-          "id": 25,
-          "name": "pikachu",
-          "base_experience": 112,
-          "height": 4,
-          "is_default": true,
-          "order": 35,
-          "weight": 60
-        }
-        """;
+        _client.Setup(c => c.GetPokemonAsync("pikachu", It.IsAny<CancellationToken>())).ReturnsAsync(Pikachu());
 
-        var handler = new StubHttpMessageHandler(responseJson);
-        var httpClient = new HttpClient(handler);
-        var service = new PokemonService(httpClient);
+        var dto = await CreateService().GetAsync("pikachu");
 
-        var result = await service.GetByName("pikachu");
-
-        Assert.Equal("https://pokeapi.co/api/v2/pokemon/pikachu/", handler.LastRequestUri);
-        Assert.NotNull(result);
-        Assert.Equal(25, result.Id);
-        Assert.Equal("pikachu", result.Name);
-        Assert.Equal(112, result.BaseExperience);
-        Assert.Equal(4, result.Height);
-        Assert.True(result.IsDefault);
-        Assert.Equal(35, result.Order);
-        Assert.Equal(60, result.Weight);
+        Assert.Equal(25, dto.Id);
+        Assert.Equal(new[] { "electric" }, dto.Types);
     }
 
-    private sealed class StubHttpMessageHandler : HttpMessageHandler
+    [Fact]
+    public async Task GetAsync_SecondCall_ComesFromCache()
     {
-        private readonly string _responseJson;
+        _client.Setup(c => c.GetPokemonAsync("pikachu", It.IsAny<CancellationToken>())).ReturnsAsync(Pikachu());
+        var service = CreateService();
 
-        public StubHttpMessageHandler(string responseJson)
-        {
-            _responseJson = responseJson;
-        }
+        await service.GetAsync("pikachu");
+        await service.GetAsync("pikachu");
 
-        public string? LastRequestUri { get; private set; }
+        _client.Verify(c => c.GetPokemonAsync("pikachu", It.IsAny<CancellationToken>()), Times.Once);
+    }
 
-        protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request,
-            CancellationToken cancellationToken)
-        {
-            LastRequestUri = request.RequestUri?.ToString();
+    [Fact]
+    public async Task GetAsync_WhenClientReturnsNull_ThrowsNotFound()
+    {
+        _client.Setup(c => c.GetPokemonAsync("missingno", It.IsAny<CancellationToken>()))
+            .ReturnsAsync((PokemonModel?)null);
 
-            var response = new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent(_responseJson)
-            };
+        await Assert.ThrowsAsync<PokemonNotFoundException>(() => CreateService().GetAsync("missingno"));
+    }
 
-            return Task.FromResult(response);
-        }
+    [Fact]
+    public async Task GetAsync_WhenClientFails_DoesNotCacheTheFailure()
+    {
+        _client.SetupSequence(c => c.GetPokemonAsync("pikachu", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new PokeApiUnavailableException("fora do ar"))
+            .ReturnsAsync(Pikachu());
+        var service = CreateService();
+
+        await Assert.ThrowsAsync<PokeApiUnavailableException>(() => service.GetAsync("pikachu"));
+        var dto = await service.GetAsync("pikachu");
+
+        Assert.Equal(25, dto.Id);
     }
 }
