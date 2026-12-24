@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using PokemonAPI.Dtos;
+using PokemonAPI.Services;
 using PokemonAPI.Services.Interface;
 
 namespace PokemonAPI.Controllers
@@ -18,9 +19,24 @@ namespace PokemonAPI.Controllers
         }
 
         /// <summary>
+        /// Lista os nomes de todas as espécies, de todas as gerações, para a sugestão de busca.
+        /// </summary>
+        /// <param name="cancellationToken">Cancelamento da requisição.</param>
+        /// <response code="200">Lista ordenada pelo número da Pokédex.</response>
+        /// <response code="502">A PokéAPI falhou.</response>
+        [HttpGet("names")]
+        [ResponseCache(Duration = 86400)]
+        [ProducesResponseType<IReadOnlyList<PokemonNameDto>>(StatusCodes.Status200OK)]
+        [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway, "application/problem+json")]
+        public async Task<ActionResult<IReadOnlyList<PokemonNameDto>>> GetNames(CancellationToken cancellationToken)
+        {
+            return Ok(await _pokemonService.GetNamesAsync(cancellationToken));
+        }
+
+        /// <summary>
         /// Busca um Pokémon pelo nome ou pelo número da Pokédex.
         /// </summary>
-        /// <param name="nameOrId">Nome (ex.: "pikachu") ou número (ex.: 25).</param>
+        /// <param name="nameOrId">Nome (ex.: "pikachu", "Mr. Mime", "deoxys") ou número (ex.: 25).</param>
         /// <param name="cancellationToken">Cancelamento da requisição.</param>
         /// <response code="200">Pokémon encontrado.</response>
         /// <response code="400">Nome ou número inválido.</response>
@@ -33,7 +49,7 @@ namespace PokemonAPI.Controllers
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway, "application/problem+json")]
         public async Task<ActionResult<PokemonDto>> Get(string nameOrId, CancellationToken cancellationToken)
         {
-            string normalized = nameOrId.Trim().ToLowerInvariant();
+            string normalized = PokemonNameNormalizer.Normalize(nameOrId);
 
             if (!ValidNameOrId().IsMatch(normalized))
             {

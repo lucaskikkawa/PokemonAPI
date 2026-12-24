@@ -86,4 +86,38 @@ public class PokemonEndpointTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Get_NameWithSpacesAndDots_IsNormalizedBeforeCallingPokeApi()
+    {
+        var mrMime = Pikachu();
+        mrMime.Name = "mr-mime";
+        _factory.PokeApi
+            .Setup(c => c.GetPokemonAsync("mr-mime", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(mrMime);
+
+        var response = await _factory.CreateClient().GetAsync("/api/pokemon/Mr.%20Mime");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("mr-mime", (await ReadJson(response)).GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task GetNames_ReturnsListOfIdAndName()
+    {
+        _factory.PokeApi
+            .Setup(c => c.GetAllSpeciesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new NamedAPIResourceList
+            {
+                Count = 1,
+                Results = [new NamedAPIResource { Name = "pikachu", Url = "https://pokeapi.co/api/v2/pokemon-species/25/" }]
+            });
+
+        var response = await _factory.CreateClient().GetAsync("/api/pokemon/names");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var first = (await ReadJson(response))[0];
+        Assert.Equal(25, first.GetProperty("id").GetInt32());
+        Assert.Equal("pikachu", first.GetProperty("name").GetString());
+    }
 }

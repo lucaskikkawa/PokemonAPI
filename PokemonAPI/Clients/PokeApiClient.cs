@@ -28,6 +28,18 @@ namespace PokemonAPI.Clients
             return GetAsync<PokemonModel>($"pokemon/{Uri.EscapeDataString(nameOrId)}/", cancellationToken);
         }
 
+        public Task<PokemonSpeciesModel?> GetSpeciesAsync(string nameOrId, CancellationToken cancellationToken = default)
+        {
+            return GetAsync<PokemonSpeciesModel>($"pokemon-species/{Uri.EscapeDataString(nameOrId)}/", cancellationToken);
+        }
+
+        public async Task<NamedAPIResourceList> GetAllSpeciesAsync(CancellationToken cancellationToken = default)
+        {
+            // O limite alto traz todas as espécies numa página só (são cerca de mil).
+            return await GetAsync<NamedAPIResourceList>("pokemon-species/?limit=100000", cancellationToken)
+                ?? throw new PokeApiUnavailableException("A PokéAPI não encontrou a lista de espécies.");
+        }
+
         private async Task<T?> GetAsync<T>(string relativeUrl, CancellationToken cancellationToken) where T : class
         {
             HttpResponseMessage response;
